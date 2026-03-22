@@ -14,8 +14,17 @@ symptocure.db
 
 # Large datasets (over 100MB)
 *.csv
-# If you need specific smaller csv files, you can un-ignore them like this:
-# !doctors.csv
+
+# Extra documentation (Keep only README.md)
+MASTER_ROADMAP.md
+PHASE_2_ROADMAP.md
+PHASE_3_ROADMAP.md
+PHASE_4_ROADMAP.md
+IMPLEMENTATION_COMPLETE.md
+QUICK_REFERENCE.md
+README_AUTH.md
+SECURITY_VALIDATION.md
+SETUP_GUIDE.md
 
 # IDEs
 .vscode/
