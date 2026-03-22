@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result - SymptoCure{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h2 class="h4 mb-0"><i class="fas fa-clipboard-list me-2"></i>Prediction Results</h2>
+            </div>
+            <div class="card-body">
+                {% if urgency_message %}
+                <div
+                    class="alert {% if urgency_level == 'severe' %}alert-danger{% elif urgency_level == 'moderate' %}alert-warning{% else %}alert-success{% endif %} mb-4 border-2">
+                    <h5 class="alert-heading fw-bold">
+                        {% if urgency_level == 'severe' %}
+                        <i class="fas fa-exclamation-triangle me-2"></i>Medical Attention Required
+                        {% elif urgency_level == 'moderate' %}
+                        <i class="fas fa-user-md me-2"></i>Doctor Consultation Advised
+                        {% else %}
+                        <i class="fas fa-info-circle me-2"></i>Health Awareness
+                        {% endif %}
+                    </h5>
+                    <p class="mb-0 lead fs-6">{{ urgency_message }}</p>
+                </div>
+                {% endif %}
+
+                {% if match_status == 'low' %}
+                <div class="card p-5 border-0 text-center rounded-5 bg-light mb-4">
+                    <div class="logo-icon bg-warning-soft text-warning mx-auto mb-4"
+                        style="width: 80px; height: 80px; font-size: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-color: #fef9c3;">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </div>
+                    <h3 class="fw-800 mb-3">Inconclusive Result</h3>
+                    <p class="text-muted fs-5 mb-4">The symptoms provided are too vague or common to identify a specific
+                        condition accurately.</p>
+                    <div class="alert alert-warning border-0 rounded-4 py-3 px-4 d-inline-block">
+                        <i class="fas fa-lightbulb me-2"></i> <strong>Tip:</strong> Please select more specific symptoms
+                        (at least 3-4) for a definitive diagnosis.
+                    </div>
+                </div>
+                {% elif top_diseases %}
+
+                {% if match_status == 'medium' or match_status == 'broad' %}
+                {% set color = 'warning' if match_status == 'medium' else 'info' %}
+                <div class="alert border-0 rounded-4 mb-4 py-3"
+                    style="background-color: {% if color == 'warning' %}#fffbeb{% else %}#eff6ff{% endif %}; color: {% if color == 'warning' %}#92400e{% else %}#1e40af{% endif %};">
+                    <i class="fas fa-{% if color == 'warning' %}info-circle{% else %}layer-group{% endif %} me-2"></i>
+                    <span class="small fw-600"><strong>Note:</strong> {% if color == 'warning' %}These results have
+                        moderate
+                        confidence. Adding more symptoms could improve accuracy.{% else %}These results show a broad
+                        pattern
+                        match across common conditions. Adding specific symptoms would improve accuracy.{% endif
+                        %}</span>
+                </div>
+                {% endif %}
+
+                {% for d in top_diseases %}
+                <div class="prediction-block mb-4 pb-3 border-bottom {% if loop.last %}border-bottom-0 pb-0{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h5 mb-0">
+                            {% if loop.index == 1 %}
+                            <span class="badge bg-success me-2">Primary Diagnosis</span>
+                            {% else %}
+                            <span class="badge bg-secondary me-2">Alternative Result</span>
+                            {% endif %}
+                            {{ d.name }}
+                        </h3>
+                        <span class="badge bg-info text-dark">{{ d.confidence }}% Confidence</span>
+                    </div>
+
+                    <div class="progress mb-3" style="height: 6px; border-radius: 3px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ d.confidence }}%">
+                        </div>
+                    </div>
+
+                    {% if d.precautions %}
+                    <div class="alert border-0 rounded-4 mb-3" style="background-color: #f0fdf4;">
+                        <h6 class="fw-bold mb-2 text-success"><i class="fas fa-shield-alt me-2"></i>Precautions</h6>
+                        <ul class="mb-0 ps-3 small">
+                            {% for p in d.precautions %}
+                            <li>{{ p|capitalize }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    {% if d.medicines %}
+                    <div class="alert border-0 rounded-4 mb-0" style="background-color: #eff6ff;">
+                        <h6 class="fw-bold mb-2 text-primary"><i class="fas fa-pills me-2"></i>Recommended Support</h6>
+                        <ul class="mb-0 ps-3 small">
+                            {% for med in d.medicines %}
+                            <li>{{ med|capitalize }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="alert alert-danger rounded-4">
+                    <i class="fas fa-exclamation-circle me-2"></i> No prediction results available for these inputs.
+                </div>
+                {% endif %}
+
+                <div class="text-center mt-5 mb-3">
+                    <div class="report-cta p-4 rounded-4 bg-light border-dashed mb-4">
+                        <i class="fas fa-file-medical-alt fa-3x text-primary mb-3"></i>
+                        {% if urgency_level == 'severe' %}
+                        <h5 class="text-danger">I consider my condition severe – Generate Medical Report</h5>
+                        <p class="text-muted">A formal report is recommended for immediate specialized consultation.</p>
+                        {% else %}
+                        <h5>Ready for a detailed consultation?</h5>
+                        <p class="text-muted">Generate a formal health report to share with doctors.</p>
+                        {% endif %}
+                        {% if prediction_id %}
+                        <a href="{{ url_for('generate_report', prediction_id=prediction_id) }}"
+                            class="btn btn-lg btn-primary rounded-pill px-5 shadow">
+                            <i class="fas fa-file-pdf me-2"></i> Generate Health Report
+                        </a>
+                        {% else %}
+                        <p class="text-danger small">Wait for analysis to finalize saving...</p>
+                        {% endif %}
+                    </div>
+
+                    <a href="{{ url_for('predict') }}" class="btn btn-outline-primary rounded-pill me-2">
+                        <i class="fas fa-redo me-2"></i> Check Again
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary rounded-pill">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

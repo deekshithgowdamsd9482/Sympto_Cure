@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Approval - SymptoCure{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-5 p-5 text-center">
+                <div class="card-body">
+                    <!-- Pending Icon -->
+                    <div class="logo-icon mx-auto mb-4"
+                        style="width: 100px; height: 100px; background: rgba(255, 193, 7, 0.1); border-radius: 24px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-clock text-warning" style="font-size: 3rem;"></i>
+                    </div>
+
+                    <h1 class="h3 fw-800 mb-3">Account Pending Approval</h1>
+
+                    <p class="text-muted mb-4">
+                        Thank you for registering as a doctor with SymptoCure!
+                    </p>
+
+                    <div class="alert alert-warning border-0 rounded-4 mb-4"
+                        style="background: rgba(255, 193, 7, 0.1);">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Your account is currently under review.</strong>
+                        <p class="mb-0 mt-2 small">
+                            Our admin team is verifying your credentials. You will receive an email notification once
+                            your account has been approved.
+                        </p>
+                    </div>
+
+                    <!-- Account Details -->
+                    <div class="card bg-light border-0 rounded-4 p-4 mb-4 text-start">
+                        <h6 class="fw-700 mb-3 text-primary">
+                            <i class="fas fa-user-md me-2"></i>Your Information
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <small class="text-muted d-block">Name</small>
+                                <strong>{{ current_user.get_full_name() }}</strong>
+                            </div>
+                            <div class="col-12">
+                                <small class="text-muted d-block">Email</small>
+                                <strong>{{ current_user.email }}</strong>
+                            </div>
+                            {% if current_user.specialty %}
+                            <div class="col-12">
+                                <small class="text-muted d-block">Specialty</small>
+                                <strong>{{ current_user.specialty }}</strong>
+                            </div>
+                            {% endif %}
+                            {% if current_user.hospital %}
+                            <div class="col-12">
+                                <small class="text-muted d-block">Hospital/Clinic</small>
+                                <strong>{{ current_user.hospital }}</strong>
+                            </div>
+                            {% endif %}
+                            {% if current_user.city %}
+                            <div class="col-12">
+                                <small class="text-muted d-block">City</small>
+                                <strong>{{ current_user.city }}</strong>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- What's Next -->
+                    <div class="text-start mb-4">
+                        <h6 class="fw-700 mb-3">
+                            <i class="fas fa-list-check me-2 text-primary"></i>What Happens Next?
+                        </h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <small>Admin reviews your credentials</small>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <small>You receive email notification</small>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <small>Full access to doctor dashboard</small>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-primary rounded-pill">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                        <button onclick="location.reload()" class="btn btn-primary rounded-pill">
+                            <i class="fas fa-sync me-2"></i>Check Status
+                        </button>
+                    </div>
+
+                    <!-- Contact Support -->
+                    <div class="mt-4">
+                        <p class="text-muted small mb-0">
+                            <i class="fas fa-headset me-1"></i>
+                            Need help? <a href="#" class="text-primary">Contact Support</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .min-vh-100 {
+        min-height: 100vh;
+    }
+</style>
+{% endblock %}

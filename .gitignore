@@ -1,0 +1,22 @@
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local database
+symptocure.db
+
+# Environment variables
+.env
+
+# Large datasets (over 100MB)
+*.csv
+# If you need specific smaller csv files, you can un-ignore them like this:
+# !doctors.csv
+
+# IDEs
+.vscode/
+.idea/

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - SymptoCure{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h1 class="h2 fw-800 mb-2">
+                        <i class="fas fa-user-md text-primary me-3"></i>Doctor Dashboard
+                    </h1>
+                    <p class="text-muted">Welcome back, Dr. {{ current_user.get_full_name() }}</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary rounded-pill me-2">
+                        <i class="fas fa-home me-2"></i>Home
+                    </a>
+                    <a href="{{ url_for('profile') }}" class="btn btn-primary rounded-pill">
+                        <i class="fas fa-user me-2"></i>Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Doctor Info Card -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4" style="background: var(--primary-gradient);">
+                        <div class="text-white">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar-circle-large me-4">
+                                    {{ current_user.first_name[0] if current_user.first_name else
+                                    current_user.username[0] }}
+                                </div>
+                                <div>
+                                    <h3 class="fw-800 mb-1">Dr. {{ current_user.get_full_name() }}</h3>
+                                    <p class="mb-1 opacity-75">{{ current_user.specialty }}</p>
+                                    <p class="mb-0 opacity-75">
+                                        <i class="fas fa-hospital me-2"></i>{{ current_user.hospital }}, {{
+                                        current_user.city }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="row g-3 mt-3">
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-envelope me-2 opacity-75"></i>
+                                        <small>{{ current_user.email }}</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-id-card me-2 opacity-75"></i>
+                                        <small>License: {{ current_user.license_number }}</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        <small>Verified Doctor</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                        <h6 class="fw-700 mb-3 text-primary">
+                            <i class="fas fa-chart-line me-2"></i>Statistics
+                        </h6>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Total Consultations</span>
+                                <strong class="h4 mb-0">{{ consultations|length }}</strong>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">This Month</span>
+                                <strong class="h4 mb-0">{{ consultations|length }}</strong>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Status</span>
+                                <span class="badge bg-success rounded-pill">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consultations -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h3 class="h5 fw-800 mb-0">
+                        <i class="fas fa-file-medical text-primary me-2"></i>Patient Consultations
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    {% if consultations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Patient</th>
+                                    <th>Report Summary</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for consultation in consultations %}
+                                <tr>
+                                    <td>{{ consultation.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-3">
+                                                {{ consultation.user.first_name[0] if consultation.user.first_name else
+                                                consultation.user.username[0] }}
+                                            </div>
+                                            <div>
+                                                <strong>{{ consultation.user.get_full_name() }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ consultation.user.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div
+                                            style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                            {{ consultation.report_data[:100] }}...
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if consultation.status == 'sent' %}
+                                        <span class="badge bg-info rounded-pill">New</span>
+                                        {% elif consultation.status == 'received' %}
+                                        <span class="badge bg-success rounded-pill">Reviewed</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary rounded-pill">{{ consultation.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-primary btn-sm rounded-pill"
+                                            onclick="viewConsultation({{ consultation.id }})">
+                                            <i class="fas fa-eye me-1"></i>View Details
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="logo-icon mx-auto mb-4"
+                            style="width: 80px; height: 80px; background: rgba(67, 97, 238, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-inbox text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="fw-700 mb-2">No Consultations Yet</h5>
+                        <p class="text-muted">Patient consultation requests will appear here</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Consultation Details Modal -->
+<div class="modal fade" id="consultationModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-800">
+                    <i class="fas fa-file-medical text-primary me-2"></i>Consultation Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" id="consultationDetails">
+                <!-- Details will be loaded here -->
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--primary-gradient);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+    }
+
+    .avatar-circle-large {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 2rem;
+        text-transform: uppercase;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(67, 97, 238, 0.05);
+    }
+</style>
+
+<script>
+    function viewConsultation(id) {
+        // In a real implementation, this would fetch consultation details via AJAX
+        const modal = new bootstrap.Modal(document.getElementById('consultationModal'));
+        document.getElementById('consultationDetails').innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading consultation details...</p>
+        </div>
+    `;
+        modal.show();
+
+        // Simulate loading
+        setTimeout(() => {
+            document.getElementById('consultationDetails').innerHTML = `
+            <p class="text-muted">Consultation ID: ${id}</p>
+            <p>Full consultation details would be displayed here in a production environment.</p>
+        `;
+        }, 1000);
+    }
+</script>
+{% endblock %}

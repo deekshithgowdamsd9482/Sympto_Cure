@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+
+{% block title %}AI Health Analysis - SymptoCure{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate-slide">
+    <div class="col-lg-8">
+        <!-- Introduction Section -->
+        <div class="text-center mb-4 mt-3">
+            <div class="logo-icon mb-3">
+                <i class="fas fa-microscope"></i>
+            </div>
+            <h1 class="display-4 fw-800 mb-3">AI Symptom Analysis</h1>
+            <p class="lead text-muted mx-auto" style="max-width: 700px;">
+                Select your symptoms or search manually. Our clinical-grade AI will analyze them against 40,000+ medical
+                profiles to provide instant health insights.
+            </p>
+        </div>
+
+        <!-- Combined Symptom Selection Card -->
+        <div class="card border-0 mb-4">
+            <div class="card-header border-0 bg-transparent pt-4 px-4">
+                <h2 class="h5 fw-800 mb-0"><i class="fas fa-stethoscope text-primary me-2"></i>Select Your Symptoms</h2>
+            </div>
+            <div class="card-body p-4">
+                <!-- Manual Search Input -->
+                <div class="mb-4">
+                    <h3 class="h6 fw-700 mb-3"><i class="fas fa-keyboard text-primary me-2"></i>Manual Search</h3>
+                    <div class="position-relative">
+                        <div class="form-floating mb-3">
+                            <input type="text" id="symptomInput" class="form-control" placeholder="Search symptoms..."
+                                autocomplete="off">
+                            <label for="symptomInput"><i class="fas fa-search me-2"></i>Type or paste symptoms
+                                (comma separated)</label>
+                        </div>
+                        <div id="autocompleteResults" class="autocomplete-list shadow-lg border-0 rounded-4"
+                            style="display: none;"></div>
+                        <button class="btn btn-outline-primary btn-sm w-100 rounded-pill mb-2"
+                            onclick="parseManualInput()">
+                            <i class="fas fa-plus me-1"></i> Add Manual Input
+                        </button>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-info-circle me-1"></i> Start typing to see suggestions from our medical
+                        database.
+                    </p>
+                </div>
+
+                <!-- Selected Symptoms Bar -->
+                <div class="mb-4 p-4 animate-fade" style="background: var(--primary-soft); border-radius: 20px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h6 fw-800 mb-0 text-primary">
+                            <i class="fas fa-clipboard-list me-2"></i>Symptoms to Analyze
+                        </h3>
+                        <span id="symptomCount" class="badge bg-primary rounded-pill">0</span>
+                    </div>
+                    <div id="selectedTags" class="d-flex flex-wrap gap-2">
+                        <!-- Tags will appear here -->
+                    </div>
+                </div>
+
+                <!-- Quick Select Pills -->
+                <div>
+                    <h3 class="h6 fw-700 mb-3"><i class="fas fa-hand-pointer text-primary me-2"></i>Quick Select
+                    </h3>
+                    <p class="text-muted small mb-3">Commonly reported symptoms:</p>
+                    <div class="pills-container" id="symptomPills">
+                        <div class="pill" data-symptom="headache">Headache</div>
+                        <div class="pill" data-symptom="cough">Cough</div>
+                        <div class="pill" data-symptom="fever">Fever</div>
+                        <div class="pill" data-symptom="fatigue">Fatigue</div>
+                        <div class="pill" data-symptom="chest pain">Chest pain</div>
+                        <div class="pill" data-symptom="shortness of breath">Shortness of breath</div>
+                        <div class="pill" data-symptom="unexplained weight loss">Unexplained weight loss</div>
+                        <div class="pill" data-symptom="persistent fatigue">Persistent fatigue</div>
+                        <div class="pill" data-symptom="new lumps or swelling">New lumps or swelling</div>
+                        <div class="pill" data-symptom="skin changes">Skin changes</div>
+                        <div class="pill" data-symptom="joint pain">Joint pain</div>
+                        <div class="pill" data-symptom="nausea">Nausea</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Alert Above Button -->
+        <div class="alert alert-info border-0 rounded-4 py-3 px-4 mt-4 text-center"
+            style="background: rgba(67, 97, 238, 0.1);">
+            <i class="fas fa-lightbulb text-primary me-2"></i>
+            <span class="fw-600 text-dark">Select/give at least <strong>3 symptoms</strong> for better results and high
+                accuracy</span>
+        </div>
+
+        <!-- Action Button -->
+        <div class="text-center mt-4">
+            <button class="btn btn-primary btn-lg rounded-pill px-5 py-3 shadow-lg w-100 animate-slide" id="analyzeBtn"
+                onclick="analyzeSymptoms()" disabled>
+                <i class="fas fa-brain-circuit me-2"></i> Generate AI Diagnosis
+            </button>
+            <p class="text-muted small mt-3">
+                <i class="fas fa-shield-halved me-1"></i> Secured with clinical-grade encryption.
+            </p>
+        </div>
+
+        <!-- Results Display Area -->
+        <div class="mt-5" id="results" style="display: none;">
+            <hr class="my-5 opacity-10">
+            <div id="loading" class="text-center py-5">
+                <div class="spinner-grow text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+                <p class="mt-4 text-muted fw-600">Cross-referencing symptoms with medical records...</p>
+            </div>
+            <div id="predictionResults" class="animate-fade"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-800 {
+        font-weight: 800;
+    }
+
+    .autocomplete-list {
+        position: absolute;
+        width: 100%;
+        background: white;
+        z-index: 1000;
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid #f1f5f9;
+        margin-top: 5px;
+    }
+
+    .autocomplete-item {
+        padding: 12px 20px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+
+    .autocomplete-item:hover {
+        background: var(--primary-soft);
+        color: var(--primary);
+        padding-left: 25px;
+    }
+
+    .selected-tag {
+        background: white;
+        color: var(--primary);
+        padding: 10px 18px;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid rgba(67, 97, 238, 0.2);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .selected-tag .remove {
+        cursor: pointer;
+        color: var(--danger);
+        font-size: 1.2rem;
+        line-height: 1;
+    }
+
+    .remove:hover {
+        transform: scale(1.2);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const selectedSymptoms = new Set();
+    const selectedTags = document.getElementById('selectedTags');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const results = document.getElementById('results');
+    const loading = document.getElementById('loading');
+    const predictionResults = document.getElementById('predictionResults');
+    const symptomCountBadge = document.getElementById('symptomCount');
+    let allValidSymptoms = [];
+
+    // Fetch symptoms for autocomplete
+    async function initSymptoms() {
+        try {
+            const response = await fetch('/get_symptoms');
+            const data = await response.json();
+            allValidSymptoms = data.symptoms || [];
+        } catch (e) {
+            console.error('Failed to load symptoms:', e);
+        }
+    }
+    initSymptoms();
+
+    const symptomInput = document.getElementById('symptomInput');
+    const autocompleteResults = document.getElementById('autocompleteResults');
+
+    symptomInput.addEventListener('input', function () {
+        const query = this.value.toLowerCase().trim();
+        if (query.length < 2) {
+            autocompleteResults.style.display = 'none';
+            return;
+        }
+        const matches = allValidSymptoms.filter(s => s.toLowerCase().includes(query)).slice(0, 8);
+        if (matches.length > 0) {
+            autocompleteResults.innerHTML = matches.map(m => `
+                <div class="autocomplete-item" onclick="selectFromAutocomplete('${m}')">
+                    <i class="fas fa-search small opacity-50 me-2"></i> ${m}
+                </div>
+            `).join('');
+            autocompleteResults.style.display = 'block';
+        } else {
+            autocompleteResults.style.display = 'none';
+        }
+    });
+
+    symptomInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            parseManualInput();
+        }
+    });
+
+    function parseManualInput() {
+        const val = symptomInput.value.trim();
+        if (!val) return;
+
+        // Handle comma separated lists
+        const items = val.split(',').map(i => i.trim()).filter(i => i.length > 0);
+
+        items.forEach(item => {
+            // Check for exact match in valid symptoms
+            const lowerItem = item.toLowerCase();
+            const match = allValidSymptoms.find(s => s.toLowerCase() === lowerItem);
+
+            if (match) {
+                addSymptomToSet(match);
+            } else {
+                // If not in database, add it anyway as a custom symptom
+                addSymptomToSet(item);
+            }
+        });
+
+        symptomInput.value = '';
+        autocompleteResults.style.display = 'none';
+        updateSelectedTags();
+    }
+
+    function selectFromAutocomplete(symptom) {
+        symptomInput.value = '';
+        addSymptomToSet(symptom);
+        autocompleteResults.style.display = 'none';
+    }
+
+    function addSymptomToSet(symptom) {
+        if (!selectedSymptoms.has(symptom)) {
+            selectedSymptoms.add(symptom);
+            document.querySelectorAll('.pill[data-symptom]').forEach(pill => {
+                if (pill.dataset.symptom === symptom) pill.classList.add('selected');
+            });
+            updateSelectedTags();
+        }
+    }
+
+    document.querySelectorAll('.pill[data-symptom]').forEach(pill => {
+        pill.addEventListener('click', function () {
+            const symptom = this.dataset.symptom;
+            if (selectedSymptoms.has(symptom)) {
+                selectedSymptoms.delete(symptom);
+                this.classList.remove('selected');
+            } else {
+                selectedSymptoms.add(symptom);
+                this.classList.add('selected');
+            }
+            updateSelectedTags();
+        });
+    });
+
+    function updateSelectedTags() {
+        selectedTags.innerHTML = '';
+        symptomCountBadge.innerText = selectedSymptoms.size;
+
+        if (selectedSymptoms.size === 0) {
+            selectedTags.innerHTML = '<p class="text-muted small mb-0 opacity-75">No symptoms selected. Please select at least <b>3 symptoms</b> to start.</p>';
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<i class="fas fa-lock me-2"></i> Select 3+ Symptoms';
+        } else if (selectedSymptoms.size < 3) {
+            selectedSymptoms.forEach(symptom => {
+                const tag = document.createElement('span');
+                tag.className = 'selected-tag';
+                tag.innerHTML = `<span>${symptom}</span><span class="remove" onclick="removeSymptom('${symptom}')">×</span>`;
+                selectedTags.appendChild(tag);
+            });
+            analyzeBtn.disabled = true;
+            const remaining = 3 - selectedSymptoms.size;
+            analyzeBtn.innerHTML = `<i class="fas fa-plus-circle me-2"></i> Add ${remaining} More ${remaining === 1 ? 'Symptom' : 'Symptoms'}`;
+        } else {
+            selectedSymptoms.forEach(symptom => {
+                const tag = document.createElement('span');
+                tag.className = 'selected-tag';
+                tag.innerHTML = `<span>${symptom}</span><span class="remove" onclick="removeSymptom('${symptom}')">×</span>`;
+                selectedTags.appendChild(tag);
+            });
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerHTML = '<i class="fas fa-brain-circuit me-2"></i> Generate AI Diagnosis';
+        }
+    }
+
+    function removeSymptom(symptom) {
+        selectedSymptoms.delete(symptom);
+        document.querySelectorAll('.pill[data-symptom]').forEach(pill => {
+            if (pill.dataset.symptom === symptom) pill.classList.remove('selected');
+        });
+        updateSelectedTags();
+    }
+
+    async function analyzeSymptoms() {
+        if (selectedSymptoms.size < 3) return;
+        results.style.display = 'block';
+        loading.style.display = 'block';
+        predictionResults.innerHTML = '';
+        results.scrollIntoView({ behavior: 'smooth' });
+
+        try {
+            const symptomsString = Array.from(selectedSymptoms).join(',');
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symptoms: symptomsString })
+            });
+
+            const data = await response.json();
+            loading.style.display = 'none';
+
+            if (data.error) {
+                predictionResults.innerHTML = `<div class="card p-4 border-0 bg-danger-soft text-danger"><h3 class="h5 fw-800">Error</h3><p>${data.error}</p></div>`;
+            } else {
+                let html = `<h2 class="h4 fw-800 mb-4 text-center"><i class="fas fa-check-double text-success me-2"></i>Analysis Complete</h2>`;
+
+                if (data.match_status === 'low') {
+                    html += `
+                    <div class="card p-5 border-0 shadow-lg text-center rounded-5" style="background: #f8fafc;">
+                        <div class="logo-icon bg-warning-soft text-warning mx-auto mb-4" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-triangle-exclamation"></i>
+                        </div>
+                        <h3 class="fw-800 mb-3">Inconclusive Result</h3>
+                        <p class="text-muted fs-5 mb-4">The symptoms provided are too vague or common to identify a specific condition accurately.</p>
+                        <div class="alert alert-warning border-0 rounded-4 py-3 px-4 d-inline-block">
+                             <i class="fas fa-lightbulb me-2"></i> <strong>Tip:</strong> Please add at least 3-4 specific symptoms for a better diagnosis.
+                        </div>
+                        <div class="mt-4 pt-2">
+                             <button class="btn btn-outline-primary rounded-pill px-4" onclick="document.getElementById('symptomInput').focus()">Add More Symptoms</button>
+                        </div>
+                    </div>`;
+                    predictionResults.innerHTML = html;
+                    return;
+                }
+
+                if (data.match_status === 'medium' || data.match_status === 'broad') {
+                    const color = data.match_status === 'medium' ? 'warning' : 'info';
+                    const icon = data.match_status === 'medium' ? 'info-circle' : 'layer-group';
+                    const text = data.match_status === 'medium'
+                        ? 'NOTE: These results have moderate confidence. For a more accurate diagnosis, please provide more detailed symptoms.'
+                        : 'NOTE: These results show a broad pattern match across common conditions. More specific symptoms (like location or duration) would improve specificity.';
+
+                    html += `
+                    <div class="alert bg-${color}-soft border-0 rounded-4 mb-4 py-3">
+                        <i class="fas fa-${icon} text-${color} me-2"></i>
+                        <span class="small fw-600 text-dark">${text}</span>
+                    </div>`;
+                }
+
+                if (data.top_diseases) {
+                    data.top_diseases.forEach((d, idx) => {
+                        const isPrimary = idx === 0;
+                        html += `
+                        <div class="result-card mb-4 ${isPrimary ? '' : 'opacity-75'}" style="${isPrimary ? '' : 'border-left-color: #cbd5e1'}">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <span class="status-badge ${isPrimary ? 'bg-success-soft text-success' : 'bg-light text-muted'} mb-2">
+                                        ${isPrimary ? 'Primary Diagnosis' : 'Alternative Finding'}
+                                    </span>
+                                    <h3 class="h4 fw-800 mb-0 mt-2">${d.name}</h3>
+                                </div>
+                                <div class="text-end">
+                                    <div class="h4 fw-800 text-primary mb-0">${d.confidence}%</div>
+                                    <div class="small text-muted fw-600">Match Score</div>
+                                </div>
+                            </div>
+                            
+                            <div class="confidence-meter"><div class="confidence-fill" style="width: ${d.confidence}%"></div></div>
+
+                            <div class="row g-4 mt-2">
+                                <div class="col-md-6">
+                                    <h4 class="h6 fw-700"><i class="fas fa-shield-virus text-warning me-2"></i>Precautions</h4>
+                                    <ul class="small text-muted mb-0">
+                                        ${d.precautions.map(p => `<li>${p}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4 class="h6 fw-700"><i class="fas fa-pills text-success me-2"></i>Remedies</h4>
+                                    <ul class="small text-muted mb-0">
+                                        ${d.medicines.map(m => `<li>${m}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`;
+                    });
+                }
+
+                html += `
+                <div class="card border-0 p-4 text-center mt-5" style="background: var(--primary-gradient); border-radius: 30px;">
+                    <div class="text-white">
+                        <i class="fas fa-file-pdf fa-3x mb-3 opacity-50"></i>
+                        <h3 class="h4 fw-800 mb-2">Download Clinical Dossier</h3>
+                        <p class="opacity-75 mb-4">You can now generate a detailed medical report for hospital consultation.</p>
+                        <a href="/generate_report/${data.prediction_id}" class="btn btn-light btn-lg rounded-pill px-5">
+                            <i class="fas fa-download me-2"></i> Get PDF Report
+                        </a>
+                    </div>
+                </div>`;
+
+                predictionResults.innerHTML = html;
+            }
+        } catch (error) {
+            loading.style.display = 'none';
+            predictionResults.innerHTML = `<div class="card p-4 border-0 bg-danger-soft text-danger"><h3 class="h5 fw-800">Connection Failed</h3><p>${error.message}</p></div>`;
+        }
+    }
+</script>
+{% endblock %}

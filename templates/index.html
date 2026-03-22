@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SymptoCure - Disease Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🏥 SymptoCure</h1>
+                <p class="subtitle">AI-Powered Disease Prediction System</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="symptoms-section">
+                <h2>Step 1: Select Your Symptoms</h2>
+                <p class="instruction">Check all symptoms you are experiencing:</p>
+                
+                <form id="symptomForm" class="symptoms-form">
+                    <div class="symptoms-grid" id="symptomsContainer">
+                        <!-- Symptoms will be populated by JavaScript -->
+                    </div>
+                </form>
+            </section>
+
+            <section class="action-section">
+                <button id="predictBtn" class="btn btn-primary" onclick="predictDisease()">
+                    🔍 Predict Disease
+                </button>
+                <button id="resetBtn" class="btn btn-secondary" onclick="resetForm()">
+                    ↺ Reset
+                </button>
+            </section>
+
+            <section id="resultSection" class="result-section hidden">
+                <h2>Step 2: Prediction Results</h2>
+                <div id="resultContent">
+                    <!-- Results will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <section class="info-section">
+                <h3>ℹ️ Disclaimer</h3>
+                <p>
+                    This tool is for informational purposes only and should not be used as a substitute for professional medical advice. 
+                    Always consult with a qualified healthcare provider for accurate diagnosis and treatment.
+                </p>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 SymptoCure. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Populate symptoms on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/symptoms')
+                .then(response => response.json())
+                .then(data => {
+                    const symptomsContainer = document.getElementById('symptomsContainer');
+                    data.symptoms.forEach(symptom => {
+                        const label = document.createElement('label');
+                        label.className = 'symptom-checkbox';
+                        
+                        const input = document.createElement('input');
+                        input.type = 'checkbox';
+                        input.value = symptom;
+                        input.name = symptom;
+                        
+                        const text = document.createElement('span');
+                        text.textContent = symptom.replace(/_/g, ' ').toUpperCase();
+                        
+                        label.appendChild(input);
+                        label.appendChild(text);
+                        symptomsContainer.appendChild(label);
+                    });
+                })
+                .catch(error => console.error('Error loading symptoms:', error));
+        });
+
+        function predictDisease() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const selectedSymptoms = Array.from(checkboxes).map(cb => cb.value);
+
+            if (selectedSymptoms.length === 0) {
+                showError('Please select at least one symptom');
+                return;
+            }
+
+            const predictBtn = document.getElementById('predictBtn');
+            predictBtn.disabled = true;
+            predictBtn.textContent = '⏳ Predicting...';
+
+            fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ symptoms: selectedSymptoms })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    displayResults(data);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('An error occurred during prediction');
+            })
+            .finally(() => {
+                predictBtn.disabled = false;
+                predictBtn.textContent = '🔍 Predict Disease';
+            });
+        }
+
+        function displayResults(data) {
+            const resultSection = document.getElementById('resultSection');
+            const resultContent = document.getElementById('resultContent');
+
+            const medicinesHTML = data.medicines
+                .map(medicine => `<li>${medicine}</li>`)
+                .join('');
+
+            const symptomsHTML = data.selected_symptoms
+                .map(symptom => `<span class="symptom-tag">${symptom.replace(/_/g, ' ')}</span>`)
+                .join('');
+
+            resultContent.innerHTML = `
+                <div class="result-card">
+                    <div class="prediction-result">
+                        <h3 class="predicted-disease">${data.disease}</h3>
+                        <div class="confidence-meter">
+                            <div class="confidence-bar" style="width: ${data.confidence}%"></div>
+                        </div>
+                        <p class="confidence-text">Confidence: <strong>${data.confidence}%</strong></p>
+                    </div>
+
+                    <div class="result-details">
+                        <div class="selected-symptoms">
+                            <h4>Your Symptoms:</h4>
+                            <div class="symptoms-list">${symptomsHTML}</div>
+                        </div>
+
+                        <div class="recommended-medicines">
+                            <h4>💊 Recommended Actions/Medicines:</h4>
+                            <ul class="medicines-list">
+                                ${medicinesHTML}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <strong>⚠️ Important:</strong> This is an AI prediction only. Please consult a healthcare professional for proper diagnosis and treatment.
+                    </div>
+                </div>
+            `;
+
+            resultSection.classList.remove('hidden');
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            const resultSection = document.getElementById('resultSection');
+            const resultContent = document.getElementById('resultContent');
+
+            resultContent.innerHTML = `
+                <div class="error-card">
+                    <h3>❌ Error</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+
+            resultSection.classList.remove('hidden');
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.getElementById('resultSection').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

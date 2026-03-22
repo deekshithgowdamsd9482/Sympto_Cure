@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SymptoCure | Symptom Checker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        nav {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4361ee;
+        }
+
+        nav .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #4361ee;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .hero-icon i {
+            font-size: 3rem;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #4361ee 0%, #3730a3 100%);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+            transition: all 0.3s ease;
+            margin: 2rem 0;
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(67, 97, 238, 0.4);
+        }
+
+        .disclaimer {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 1rem;
+        }
+
+        .disclaimer a {
+            color: #4361ee;
+            text-decoration: none;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+        }
+
+        .pills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .pill {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #4361ee;
+            border-radius: 50px;
+            background: white;
+            color: #4361ee;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .pill:hover {
+            background: #4361ee;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .pill.selected {
+            background: #4361ee;
+            color: white;
+        }
+
+        .find-more {
+            color: #4361ee;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            transition: gap 0.3s;
+        }
+
+        .find-more:hover {
+            gap: 0.75rem;
+        }
+
+        .selected-items {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            min-height: 100px;
+        }
+
+        .selected-items h3 {
+            font-size: 1rem;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .selected-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #4361ee;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            margin: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .selected-tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .selected-tag .remove:hover {
+            opacity: 1;
+        }
+
+        .analyze-button {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+
+        .analyze-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+        }
+
+        .analyze-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: none;
+        }
+
+        .result-card {
+            border-left: 4px solid #4361ee;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .result-card h3 {
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4361ee, #3730a3);
+            transition: width 0.5s ease;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading i {
+            font-size: 3rem;
+            color: #4361ee;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 80px 15px 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .pills-container {
+                gap: 0.5rem;
+            }
+
+            .pill {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="nav-content">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i> SymptoCure
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('predict') }}" class="active">Predict</a>
+                <a href="{{ url_for('hospitals') }}">Hospitals</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero-section">
+            <div class="hero-icon">
+                <i class="fas fa-stethoscope"></i>
+            </div>
+            <h1>AI-Powered Symptom Checker</h1>
+            <p class="subtitle">Get instant health insights based on your symptoms</p>
+            <button class="start-button" onclick="scrollToChecker()">
+                <i class="fas fa-play-circle"></i> Start a symptom check
+            </button>
+            <p class="disclaimer">
+                By starting the symptom checker, you agree to the
+                <a href="#">Privacy Policy</a> and <a href="#">Terms of Use</a>
+            </p>
+        </div>
+
+        <div class="section" id="symptomChecker">
+            <h2 class="section-title">Start with Symptoms</h2>
+            <div class="pills-container" id="symptomPills">
+                <div class="pill" data-symptom="headache">Headache</div>
+                <div class="pill" data-symptom="cough">Cough</div>
+                <div class="pill" data-symptom="diarrhea">Diarrhea</div>
+                <div class="pill" data-symptom="narrow stools">Narrow stools</div>
+                <div class="pill" data-symptom="throat swelling">Throat swelling</div>
+                <div class="pill" data-symptom="armpit pain">Armpit pain</div>
+                <div class="pill" data-symptom="white spots on tongue">White spots on tongue</div>
+                <div class="pill" data-symptom="fever">Fever</div>
+                <div class="pill" data-symptom="fatigue">Fatigue</div>
+                <div class="pill" data-symptom="nausea">Nausea</div>
+                <div class="pill" data-symptom="vomiting">Vomiting</div>
+                <div class="pill" data-symptom="chest pain">Chest pain</div>
+            </div>
+            <a href="#" class="find-more" onclick="showAllSymptoms(); return false;">
+                Find other Symptoms <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Start with Diseases</h2>
+            <div class="pills-container" id="diseasePills">
+                <div class="pill" data-disease="diabetes">Diabetes</div>
+                <div class="pill" data-disease="bronchial asthma">Bronchial Asthma</div>
+                <div class="pill" data-disease="hypertension">Hypertension</div>
+                <div class="pill" data-disease="sleep apnea">Sleep Apnea</div>
+                <div class="pill" data-disease="pcos">PCOS</div>
+                <div class="pill" data-disease="multiple sclerosis">Multiple Sclerosis</div>
+                <div class="pill" data-disease="ulcerative colitis">Ulcerative Colitis</div>
+                <div class="pill" data-disease="ckd">CKD</div>
+            </div>
+            <a href="#" class="find-more" onclick="showAllDiseases(); return false;">
+                Find other Diseases <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Start with Body Parts</h2>
+            <div class="pills-container" id="bodyPartPills">
+                <div class="pill" data-bodypart="mental">Mental</div>
+                <div class="pill" data-bodypart="limbs">Limbs</div>
+                <div class="pill" data-bodypart="skin">Skin</div>
+                <div class="pill" data-bodypart="genital">Genital</div>
+                <div class="pill" data-bodypart="other">Other</div>
+                <div class="pill" data-bodypart="head">Head</div>
+                <div class="pill" data-bodypart="chest">Chest</div>
+                <div class="pill" data-bodypart="abdomen">Abdomen</div>
+            </div>
+        </div>
+
+        <div class="selected-items">
+            <h3><i class="fas fa-check-circle"></i> Selected Symptoms</h3>
+            <div id="selectedTags"></div>
+        </div>
+
+        <button class="analyze-button" id="analyzeBtn" onclick="analyzeSymptoms()" disabled>
+            <i class="fas fa-brain"></i> Analyze Symptoms
+        </button>
+
+        <div class="results" id="results">
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Analyzing your symptoms...</p>
+            </div>
+            <div id="predictionResults"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 SymptoCure — Developed by Sanjana Nayakodi</p>
+        <p style="margin-top: 0.5rem;">
+            <i class="fas fa-exclamation-circle"></i>
+            Disclaimer: This tool is for informational purposes only and is not a substitute for professional medical
+            advice.
+        </p>
+    </footer>
+
+    <script>
+        const selectedSymptoms = new Set();
+        const selectedTags = document.getElementById('selectedTags');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const results = document.getElementById('results');
+        const loading = document.getElementById('loading');
+        const predictionResults = document.getElementById('predictionResults');
+
+        // Handle symptom pill clicks
+        document.querySelectorAll('.pill[data-symptom]').forEach(pill => {
+            pill.addEventListener('click', function () {
+                const symptom = this.dataset.symptom;
+                if (selectedSymptoms.has(symptom)) {
+                    selectedSymptoms.delete(symptom);
+                    this.classList.remove('selected');
+                } else {
+                    selectedSymptoms.add(symptom);
+                    this.classList.add('selected');
+                }
+                updateSelectedTags();
+            });
+        });
+
+        function updateSelectedTags() {
+            selectedTags.innerHTML = '';
+            if (selectedSymptoms.size === 0) {
+                selectedTags.innerHTML = '<p style="color: #94a3b8;">No symptoms selected yet. Click on symptoms above to add them.</p>';
+                analyzeBtn.disabled = true;
+            } else {
+                selectedSymptoms.forEach(symptom => {
+                    const tag = document.createElement('span');
+                    tag.className = 'selected-tag';
+                    tag.innerHTML = `
+            ${symptom}
+            <span class="remove" onclick="removeSymptom('${symptom}')">×</span>
+          `;
+                    selectedTags.appendChild(tag);
+                });
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        function removeSymptom(symptom) {
+            selectedSymptoms.delete(symptom);
+            document.querySelectorAll('.pill[data-symptom]').forEach(pill => {
+                if (pill.dataset.symptom === symptom) {
+                    pill.classList.remove('selected');
+                }
+            });
+            updateSelectedTags();
+        }
+
+        function scrollToChecker() {
+            document.getElementById('symptomChecker').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showAllSymptoms() {
+            alert('Full symptom list coming soon! For now, you can type custom symptoms in the analysis.');
+        }
+
+        function showAllDiseases() {
+            alert('Full disease list coming soon!');
+        }
+
+        async function analyzeSymptoms() {
+            if (selectedSymptoms.size === 0) return;
+
+            results.style.display = 'block';
+            loading.style.display = 'block';
+            predictionResults.innerHTML = '';
+
+            // Scroll to results
+            results.scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                const symptomsString = Array.from(selectedSymptoms).join(',');
+
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ symptoms: symptomsString })
+                });
+
+                const data = await response.json();
+
+                loading.style.display = 'none';
+
+                if (data.error) {
+                    predictionResults.innerHTML = `
+            <div class="result-card" style="border-left-color: #ef4444;">
+              <h3><i class="fas fa-exclamation-triangle"></i> Error</h3>
+              <p>${data.error}</p>
+            </div>
+          `;
+                } else {
+                    const confidence = (data.probability * 100).toFixed(1);
+                    predictionResults.innerHTML = `
+            <h2 style="margin-bottom: 1.5rem; color: #1e293b;">
+              <i class="fas fa-clipboard-check"></i> Diagnosis Results
+            </h2>
+            <div class="result-card">
+              <h3><i class="fas fa-disease"></i> ${data.disease}</h3>
+              <p style="color: #64748b; margin: 0.5rem 0;">Confidence Level</p>
+              <div class="confidence-bar">
+                <div class="confidence-fill" style="width: ${confidence}%"></div>
+              </div>
+              <p style="font-weight: 600; color: #4361ee;">${confidence}% Match</p>
+              
+              ${data.top_features && data.top_features.length > 0 ? `
+                <div style="margin-top: 1.5rem;">
+                  <h4 style="color: #1e293b; margin-bottom: 0.75rem;">
+                    <i class="fas fa-star"></i> Key Contributing Symptoms
+                  </h4>
+                  <ul style="list-style: none; padding: 0;">
+                    ${data.top_features.map(f => `
+                      <li style="padding: 0.5rem 0; border-bottom: 1px solid #e2e8f0;">
+                        <i class="fas fa-check" style="color: #10b981;"></i> ${f.feature}
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+              
+              <div style="margin-top: 1.5rem; padding: 1rem; background: #fef3c7; border-radius: 10px; border-left: 4px solid #f59e0b;">
+                <p style="color: #92400e; font-weight: 500;">
+                  <i class="fas fa-info-circle"></i> Important Notice
+                </p>
+                <p style="color: #78350f; margin-top: 0.5rem; font-size: 0.9rem;">
+                  This is an AI-generated prediction. Please consult a healthcare professional for proper diagnosis and treatment.
+                </p>
+              </div>
+            </div>
+          `;
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                predictionResults.innerHTML = `
+          <div class="result-card" style="border-left-color: #ef4444;">
+            <h3><i class="fas fa-exclamation-triangle"></i> Connection Error</h3>
+            <p>Unable to connect to the prediction service. Please make sure the API server is running.</p>
+            <p style="margin-top: 1rem; color: #64748b; font-size: 0.9rem;">Error: ${error.message}</p>
+          </div>
+        `;
+            }
+        }
+
+        // Initialize
+        updateSelectedTags();
+    </script>
+</body>
+
+</html>

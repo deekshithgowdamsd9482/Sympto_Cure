@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}About - SymptoCure{% endblock %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+  <div class="about-container">
+    <h2 class="mb-4 display-5 fw-bold">About SymptoCure</h2>
+    <p class="lead mb-4">
+      SymptoCure is an AI-powered platform designed to predict possible diseases based on user-entered symptoms.
+      It provides medicine suggestions and precautions to enhance health awareness and assist in faster decision-making.
+    </p>
+
+    <div class="alert alert-warning mb-4 shadow-sm" style="border-left: 5px solid #ffc107; border-radius: 10px;">
+      <p class="mb-0">
+        <i class="fas fa-exclamation-triangle me-2"></i> <b>Disclaimer:</b> SymptoCure is for educational and
+        informational purposes only and does not replace professional medical consultation.
+      </p>
+    </div>
+
+    <div class="credit">
+      <strong>Developed by:</strong> Sanjana Nayakodi<br>
+      <span class="text-muted">Acharya Institute of Technology — November 2025</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

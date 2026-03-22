@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - SymptoCure{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100 py-5">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-5 p-4">
+                <div class="card-body">
+                    <!-- Logo Icon -->
+                    <div class="text-center mb-4">
+                        <div class="logo-icon mx-auto mb-3"
+                            style="width: 60px; height: 60px; background: var(--primary-gradient); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-user-plus text-white" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h1 class="h3 fw-800 mb-2">Create Account</h1>
+                        <p class="text-muted">Join SymptoCure for AI-powered health insights</p>
+                    </div>
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show rounded-4"
+                        role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('auth.signup') }}" id="signupForm">
+                        <!-- Role Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-600 text-dark">
+                                <i class="fas fa-user-tag me-2 text-primary"></i>Register As
+                            </label>
+                            <div class="btn-group w-100 role-selector" role="group">
+                                <input type="radio" class="btn-check" name="role" id="role_user" value="user" checked
+                                    onchange="toggleDoctorFields()">
+                                <label class="btn btn-outline-primary rounded-start-4" for="role_user">
+                                    <i class="fas fa-user me-1"></i><span class="role-text">Patient</span>
+                                </label>
+
+                                <input type="radio" class="btn-check" name="role" id="role_doctor" value="doctor"
+                                    onchange="toggleDoctorFields()">
+                                <label class="btn btn-outline-primary rounded-end-4" for="role_doctor">
+                                    <i class="fas fa-user-md me-1"></i><span class="role-text">Doctor</span>
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-2" id="doctorNote" style="display: none !important;">
+                                <i class="fas fa-info-circle me-1"></i>Doctor accounts require admin approval before
+                                activation
+                            </small>
+                        </div>
+
+                        <!-- Basic Information -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="text" class="form-control rounded-4" id="first_name" name="first_name"
+                                        placeholder="First Name">
+                                    <label for="first_name">
+                                        <i class="fas fa-user me-2 text-primary"></i>First Name
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="text" class="form-control rounded-4" id="last_name" name="last_name"
+                                        placeholder="Last Name">
+                                    <label for="last_name">Last Name</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control rounded-4" id="username" name="username"
+                                placeholder="Username" required>
+                            <label for="username">
+                                <i class="fas fa-at me-2 text-primary"></i>Username
+                            </label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control rounded-4" id="email" name="email"
+                                placeholder="Email Address" required>
+                            <label for="email">
+                                <i class="fas fa-envelope me-2 text-primary"></i>Email Address
+                            </label>
+                        </div>
+
+                        <!-- Doctor-Specific Fields -->
+                        <div id="doctorFields" style="display: none;">
+                            <hr class="my-4">
+                            <h6 class="fw-700 mb-3 text-primary">
+                                <i class="fas fa-stethoscope me-2"></i>Professional Information
+                            </h6>
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control rounded-4" id="specialty" name="specialty"
+                                    placeholder="Specialty">
+                                <label for="specialty">
+                                    <i class="fas fa-briefcase-medical me-2 text-primary"></i>Specialty
+                                </label>
+                                <small class="text-muted">e.g., Cardiologist, Neurologist, General Physician</small>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control rounded-4" id="hospital" name="hospital"
+                                    placeholder="Hospital/Clinic">
+                                <label for="hospital">
+                                    <i class="fas fa-hospital me-2 text-primary"></i>Hospital/Clinic
+                                </label>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control rounded-4" id="city" name="city"
+                                    placeholder="City">
+                                <label for="city">
+                                    <i class="fas fa-map-marker-alt me-2 text-primary"></i>City
+                                </label>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control rounded-4" id="license_number"
+                                    name="license_number" placeholder="Medical License Number">
+                                <label for="license_number">
+                                    <i class="fas fa-id-card me-2 text-primary"></i>Medical License Number
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Password Fields -->
+                        <div class="form-floating mb-3 position-relative">
+                            <input type="password" class="form-control rounded-4 pe-5" id="password" name="password"
+                                placeholder="Password" required minlength="8">
+                            <label for="password">
+                                <i class="fas fa-key me-2 text-primary"></i>Password
+                            </label>
+                            <button type="button"
+                                class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted"
+                                onclick="togglePassword('password', 'togglePasswordIcon')"
+                                style="z-index: 10; text-decoration: none; padding-right: 1rem; margin-top: -0.75rem;">
+                                <i class="fas fa-eye" id="togglePasswordIcon"></i>
+                            </button>
+                            <small class="text-muted">Minimum 8 characters</small>
+                        </div>
+
+                        <div class="form-floating mb-4 position-relative">
+                            <input type="password" class="form-control rounded-4 pe-5" id="confirm_password"
+                                name="confirm_password" placeholder="Confirm Password" required>
+                            <label for="confirm_password">
+                                <i class="fas fa-check-double me-2 text-primary"></i>Confirm Password
+                            </label>
+                            <button type="button"
+                                class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted"
+                                onclick="togglePassword('confirm_password', 'toggleConfirmPasswordIcon')"
+                                style="z-index: 10; text-decoration: none; padding-right: 1rem;">
+                                <i class="fas fa-eye" id="toggleConfirmPasswordIcon"></i>
+                            </button>
+                        </div>
+
+                        <!-- Sign Up Button -->
+                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill mb-3 shadow-sm">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+
+                        <!-- Sign In Link -->
+                        <div class="text-center">
+                            <p class="text-muted small mb-0">
+                                Already have an account?
+                                <a href="{{ url_for('auth.login') }}"
+                                    class="text-primary fw-600 text-decoration-none">Sign In</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="text-center mt-4">
+                <p class="text-muted small">
+                    <i class="fas fa-shield-halved me-1"></i>
+                    Your data is encrypted and secure
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .min-vh-100 {
+        min-height: 100vh;
+    }
+
+    .role-selector {
+        display: flex;
+        gap: 0;
+    }
+
+    .role-selector .btn {
+        flex: 1;
+        padding: 0.75rem 0.5rem;
+        font-size: 0.95rem;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+    }
+
+    .btn-check:checked+.btn-outline-primary {
+        background: var(--primary-gradient);
+        border-color: transparent;
+        color: white;
+    }
+
+    .form-floating>label {
+        color: #6c757d;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.15);
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 576px) {
+        .role-selector .btn {
+            padding: 0.7rem 0.3rem;
+            font-size: 0.85rem;
+        }
+
+        .role-selector .btn i {
+            font-size: 0.9rem;
+        }
+
+        .role-text {
+            font-size: 0.85rem;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .role-selector .btn {
+            padding: 0.6rem 0.2rem;
+            font-size: 0.8rem;
+        }
+
+        .role-selector .btn i {
+            font-size: 0.85rem;
+            margin-right: 0.1rem !important;
+        }
+
+        .role-text {
+            font-size: 0.8rem;
+        }
+    }
+</style>
+
+<script>
+    function toggleDoctorFields() {
+        const isDoctorSelected = document.getElementById('role_doctor').checked;
+        const doctorFields = document.getElementById('doctorFields');
+        const doctorNote = document.getElementById('doctorNote');
+        const doctorInputs = doctorFields.querySelectorAll('input');
+
+        if (isDoctorSelected) {
+            doctorFields.style.display = 'block';
+            doctorNote.style.display = 'block';
+            // Make doctor fields required
+            doctorInputs.forEach(input => input.required = true);
+        } else {
+            doctorFields.style.display = 'none';
+            doctorNote.style.display = 'none';
+            // Make doctor fields optional
+            doctorInputs.forEach(input => {
+                input.required = false;
+                input.value = '';
+            });
+        }
+    }
+
+    // Toggle password visibility
+    function togglePassword(inputId, iconId) {
+        const passwordInput = document.getElementById(inputId);
+        const toggleIcon = document.getElementById(iconId);
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.remove('fa-eye');
+            toggleIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+        }
+    }
+
+    // Password validation
+    document.getElementById('signupForm').addEventListener('submit', function (e) {
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+            return false;
+        }
+
+        if (password.length < 8) {
+            e.preventDefault();
+            alert('Password must be at least 8 characters long!');
+            return false;
+        }
+    });
+</script>
+{% endblock %}

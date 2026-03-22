@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Nearby Hospitals - SymptoCure{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <h1 class="display-4 mb-3 fw-bold">Nearby Hospitals</h1>
+        <p class="lead text-muted">Find the nearest healthcare facilities in case of emergency</p>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-danger text-white">
+                <h3 class="h5 mb-0"><i class="fas fa-ambulance me-2"></i>Emergency Contacts</h3>
+            </div>
+            <div class="card-body">
+                <div class="row text-center emergency-contacts">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="p-3 border rounded bg-light">
+                            <h4 class="h6 text-muted">National Emergency</h4>
+                            <p class="h3 text-danger mb-0 fw-bold"><i class="fas fa-phone me-2"></i>112</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="p-3 border rounded bg-light">
+                            <h4 class="h6 text-muted">Ambulance</h4>
+                            <p class="h3 text-danger mb-0 fw-bold"><i class="fas fa-ambulance me-2"></i>108</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded bg-light">
+                            <h4 class="h6 text-muted">Police</h4>
+                            <p class="h3 text-primary mb-0 fw-bold"><i class="fas fa-shield-alt me-2"></i>100</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow border-0 mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0">Find Hospitals Near You</h2>
+                    <button id="find-hospitals" class="btn btn-primary">
+                        <i class="fas fa-location-arrow me-2"></i>Locate Nearby
+                    </button>
+                </div>
+                <p class="text-muted small">Allow location access to find hospitals near your current location.</p>
+
+                <div id="map"></div>
+
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Finding nearby hospitals...</p>
+                </div>
+
+                <div id="error-message" class="alert alert-danger" style="display: none;">
+                    <p class="mb-0"><i class="fas fa-exclamation-circle me-2"></i>Unable to load hospitals. Please try
+                        again later.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-light">
+                <h3 class="h5 mb-0">Nearby Facilities</h3>
+            </div>
+            <div class="card-body p-0">
+                <div id="hospitals-list" class="list-group list-group-flush">
+                    <div class="text-center p-4 text-muted">
+                        <i class="fas fa-map-marked-alt fa-3x mb-3 text-secondary"></i>
+                        <p>Click "Locate Nearby" to see hospitals listed here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 bg-light">
+            <div class="card-body">
+                <h3 class="h5 mb-3"><i class="fas fa-first-aid me-2 text-danger"></i>Preparedness Tips</h3>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Save emergency numbers</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Know nearest hospital route
+                    </li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Keep a first aid kit ready
+                    </li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Learn basic CPR</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Add Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    let map;
+    let userMarker;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize the map centered on India
+        map = L.map('map').setView([20.5937, 78.9629], 5);
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Add click handler for find hospitals button
+        document.getElementById('find-hospitals').addEventListener('click', findNearbyHospitals);
+    });
+
+    function findNearbyHospitals() {
+        const loadingElement = document.getElementById('loading');
+        const errorElement = document.getElementById('error-message');
+        const hospitalsList = document.getElementById('hospitals-list');
+
+        // Show loading, hide error
+        loadingElement.style.display = 'block';
+        errorElement.style.display = 'none';
+        hospitalsList.innerHTML = '';
+
+        // Try to get user's location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+
+                    // Update map view to user's location
+                    map.setView([userLat, userLng], 13);
+
+                    // Add/update user marker
+                    if (userMarker) {
+                        userMarker.setLatLng([userLat, userLng]);
+                    } else {
+                        userMarker = L.marker([userLat, userLng], {
+                            icon: L.divIcon({
+                                html: '<i class="fas fa-user-circle" style="color: #4361ee; font-size: 24px; background: white; border-radius: 50%;"></i>',
+                                className: 'user-location-marker',
+                                iconSize: [24, 24],
+                                iconAnchor: [12, 12]
+                            })
+                        }).addTo(map);
+                        userMarker.bindPopup("Your Location").openPopup();
+                    }
+
+                    // Mock API call
+                    setTimeout(() => {
+                        showNearbyHospitals(userLat, userLng);
+                        loadingElement.style.display = 'none';
+                    }, 1000);
+
+                },
+                function (error) {
+                    console.error('Error getting location:', error);
+                    loadingElement.style.display = 'none';
+                    errorElement.style.display = 'block';
+                    errorElement.innerHTML = `
+                        <p class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Could not access your location. Please enable location services.</p>
+                    `;
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        } else {
+            loadingElement.style.display = 'none';
+            errorElement.style.display = 'block';
+            errorElement.innerHTML = '<p class="mb-0">Geolocation is not supported by your browser.</p>';
+        }
+    }
+
+    function showNearbyHospitals(userLat, userLng) {
+        // Mock hospital data
+        const hospitals = [
+            {
+                name: 'Apollo Hospitals',
+                address: '154/11, Bannerghatta Road, Bengaluru',
+                phone: '+91 80 2630 4050',
+                distance: '1.2 km',
+                lat: userLat + 0.01,
+                lng: userLng + 0.01
+            },
+            {
+                name: 'Manipal Hospital',
+                address: '98, HAL Airport Road, Bengaluru',
+                phone: '+91 80 2502 4444',
+                distance: '2.5 km',
+                lat: userLat - 0.015,
+                lng: userLng + 0.005
+            },
+            {
+                name: 'Fortis Hospital',
+                address: '154/9, Bannerghatta Road, Bengaluru',
+                phone: '+91 80 6621 4444',
+                distance: '3.1 km',
+                lat: userLat - 0.01,
+                lng: userLng - 0.015
+            },
+            {
+                name: 'Narayana Health City',
+                address: '258/A, Hosur Road, Bengaluru',
+                phone: '+91 80 6750 6900',
+                distance: '4.5 km',
+                lat: userLat + 0.02,
+                lng: userLng - 0.01
+            },
+            {
+                name: 'Columbia Asia',
+                address: '26/4, Brigade Gateway, Bengaluru',
+                phone: '+91 80 6165 6666',
+                distance: '5.2 km',
+                lat: userLat - 0.025,
+                lng: userLng + 0.02
+            }
+        ];
+
+        const hospitalsList = document.getElementById('hospitals-list');
+        hospitalsList.innerHTML = '';
+
+        hospitals.forEach(hospital => {
+            // Add marker for each hospital
+            const hospitalMarker = L.marker([hospital.lat, hospital.lng], {
+                icon: L.divIcon({
+                    html: '<i class="fas fa-hospital" style="color: #dc3545; font-size: 24px; background: white; border-radius: 50%; padding: 2px;"></i>',
+                    className: 'hospital-marker',
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 14]
+                })
+            }).addTo(map);
+
+            hospitalMarker.bindPopup(`
+                <b>${hospital.name}</b><br>
+                ${hospital.address}<br>
+                <i class="fas fa-phone"></i> ${hospital.phone}<br>
+                <span class="text-danger fw-bold">${hospital.distance} away</span>
+            `);
+
+            // Add hospital to the list
+            const hospitalCard = document.createElement('div');
+            hospitalCard.className = 'list-group-item list-group-item-action border-start border-5 border-danger border-top-0 border-end-0 border-bottom-1 mb-2 shadow-sm rounded-end';
+            hospitalCard.style.borderLeftColor = '#dc3545 !important';
+            // Using bootstrap utility classes instead of custom hospital-card for simplicity in JS generation
+            // But aiming to match the style I put in CSS or similar.
+
+            hospitalCard.innerHTML = `
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1 fw-bold text-dark">${hospital.name}</h5>
+                    <small class="text-danger fw-bold">${hospital.distance}</small>
+                </div>
+                <p class="mb-1 small text-muted"><i class="fas fa-map-marker-alt me-1"></i> ${hospital.address}</p>
+                <p class="mb-2 small text-muted"><i class="fas fa-phone me-1"></i> ${hospital.phone}</p>
+                <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="navigateToHospital(${hospital.lat}, ${hospital.lng})">
+                    <i class="fas fa-directions me-1"></i> Directions
+                </button>
+            `;
+
+            hospitalsList.appendChild(hospitalCard);
+        });
+    }
+
+    function navigateToHospital(lat, lng) {
+        // Open in Google Maps
+        window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+    }
+</script>
+{% endblock %}

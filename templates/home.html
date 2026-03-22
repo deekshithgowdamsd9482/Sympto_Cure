@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}SymptoCure - AI-Powered Healthcare Assistance{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="py-lg-5 py-4 animate-slide">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="mb-4">
+                    <span class="status-badge bg-success-soft animate-fade">
+                        <i class="fas fa-sparkles me-2"></i>AI-Powered Diagnostics
+                    </span>
+                </div>
+                <h1 class="display-2 fw-800 mb-4 lh-sm">Your Health, <br><span class="text-primary">Decoded by
+                        AI.</span></h1>
+                <p class="lead text-muted mb-5 fs-4 pr-lg-5">SymptoCure combines advanced machine learning with verified
+                    medical data to provide instant health insights and specialized doctor recommendations.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg shadow-lg">
+                        Start Checkup <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-lg">
+                        My Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg shadow-lg">
+                        Join Free <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg">
+                        Sign In
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block position-relative">
+                <div class="animate-fade">
+                    <img src="https://img.freepik.com/free-vector/doctors-concept-illustration_114360-1515.jpg"
+                        alt="Healthcare AI" class="img-fluid rounded-5 shadow-2">
+                    <div class="position-absolute bottom-0 start-0 bg-white p-4 rounded-4 shadow-lg m-4 border-left-primary animate-slide"
+                        style="max-width: 250px;">
+                        <h4 class="h6 mb-1"><i class="fas fa-check-circle text-success me-2"></i> 95% Accuracy</h4>
+                        <p class="small text-muted mb-0">Our RF model is trained on 40,000+ medical records.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5 mt-5">
+            <h2 class="display-5 fw-bold mb-3">Smart Healthcare Solutions</h2>
+            <p class="text-muted fs-5">Empowering your health journey with high-tech medical tools.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center border-0 shadow-sm hover-up">
+                    <div class="logo-section mb-0">
+                        <div class="logo-icon mb-4"><i class="fas fa-stethoscope"></i></div>
+                    </div>
+                    <h3 class="h4 mb-3">Symptom Checker</h3>
+                    <p class="text-muted">Analyze your symptoms with high precision using our optimized Random Forest AI
+                        architecture.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center border-0 shadow-sm hover-up">
+                    <div class="logo-section mb-0">
+                        <div class="logo-icon mb-4" style="background: var(--primary-gradient);"><i
+                                class="fas fa-file-medical-alt"></i></div>
+                    </div>
+                    <h3 class="h4 mb-3">Health Reports</h3>
+                    <p class="text-muted">Generate professional health dossiers containing your medical history and
+                        AI-driven condition analysis.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center border-0 shadow-sm hover-up">
+                    <div class="logo-section mb-0">
+                        <div class="logo-icon mb-4"
+                            style="background: linear-gradient(135deg, #06d6a0 0%, #059669 100%);"><i
+                                class="fas fa-user-md"></i></div>
+                    </div>
+                    <h3 class="h4 mb-3">Specialist Connect</h3>
+                    <p class="text-muted">Find and connect with top-rated specialists in your city for immediate,
+                        verified consultations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Global Stats -->
+<section class="py-5 bg-dark text-white rounded-5 my-5 shadow-lg overflow-hidden position-relative">
+    <div class="position-absolute top-0 end-0 p-5 opacity-10">
+        <i class="fas fa-heartbeat fa-10x"></i>
+    </div>
+    <div class="container py-4 position-relative">
+        <div class="row text-center g-4">
+            <div class="col-md-4 border-right-white-opacity">
+                <h2 class="display-3 fw-800 text-primary-light">10k+</h2>
+                <div class="text-white-50 fs-5">Checks Completed</div>
+            </div>
+            <div class="col-md-4 border-right-white-opacity">
+                <h2 class="display-3 fw-800 text-primary-light">500+</h2>
+                <div class="text-white-50 fs-5">Verified Doctors</div>
+            </div>
+            <div class="col-md-4">
+                <h2 class="display-3 fw-800 text-primary-light">98%</h2>
+                <div class="text-white-50 fs-5">Happy Users</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 text-center mt-5 mb-5 container bg-white rounded-5 shadow-sm border">
+    <div class="py-4 px-lg-5">
+        <h2 class="display-6 fw-bold mb-4">Ready to take control of your health?</h2>
+        <p class="text-muted mb-5 fs-5">Join our community of thousands who use SymptoCure for proactive health
+            monitoring.</p>
+        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg">
+            Create Free Account Today <i class="fas fa-magic ms-2"></i>
+        </a>
+    </div>
+</section>
+
+<style>
+    .fw-800 {
+        font-weight: 800;
+    }
+
+    .text-primary-light {
+        color: #4895ef;
+    }
+
+    .shadow-2 {
+        box-shadow: 0 30px 60px -12px rgba(50, 50, 93, 0.25), 0 18px 36px -18px rgba(0, 0, 0, 0.3);
+    }
+
+    .border-left-primary {
+        border-left: 5px solid var(--primary);
+    }
+
+    .hover-up:hover {
+        transform: translateY(-10px);
+    }
+
+    @media (min-width: 992px) {
+        .border-right-white-opacity {
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    }
+</style>
+{% endblock %}

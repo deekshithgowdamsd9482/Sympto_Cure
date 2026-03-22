@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - SymptoCure{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #4361ee 0%, #3730a3 100%);
+        --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Profile Header Card */
+    .profile-header-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-header-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 120px;
+        background: var(--primary-gradient);
+    }
+
+    .profile-header-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 50px;
+        font-weight: 700;
+        color: #4361ee;
+        border: 5px solid white;
+        box-shadow: var(--shadow-lg);
+        text-transform: uppercase;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #4361ee;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 14px;
+        font-weight: 500;
+        text-transform: uppercase;
+    }
+
+    .prediction-item {
+        background: #f8f9fa;
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        margin-bottom: 15px;
+    }
+
+    .prediction-item:hover {
+        background: white;
+        border-color: #4361ee;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transform: translateX(5px);
+    }
+
+    .symptom-tag {
+        background: rgba(67, 97, 238, 0.1);
+        color: #4361ee;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-right: 5px;
+    }
+
+    .confidence-badge {
+        background: var(--secondary-gradient);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Profile Header -->
+    <div class="profile-header-card border-0">
+        <div class="profile-header-content">
+            <div class="profile-avatar">
+                {{ user.username[0] }}
+            </div>
+            <h1 class="h2 fw-bold mb-1">{{ user.username }}</h1>
+            <p class="text-muted mb-4">{{ user.email }}</p>
+
+            <div class="row justify-content-center g-4 mb-4">
+                <div class="col-auto text-center px-4">
+                    <div class="stat-value">{{ total_predictions }}</div>
+                    <div class="stat-label">Total Predictions</div>
+                </div>
+                <div class="col-auto text-center px-4">
+                    <div class="stat-value">{{ predictions|length }}</div>
+                    <div class="stat-label">Recent History</div>
+                </div>
+            </div>
+
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger rounded-pill px-4">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Account Info -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h3 class="h5 fw-bold mb-4"><i class="fas fa-id-card me-2 text-primary"></i>Account Details</h3>
+                <div class="mb-3">
+                    <label class="small text-muted text-uppercase fw-bold">Username</label>
+                    <div class="fw-bold">{{ user.username }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-muted text-uppercase fw-bold">Email</label>
+                    <div class="fw-bold">{{ user.email }}</div>
+                </div>
+                <div class="mb-1">
+                    <label class="small text-muted text-uppercase fw-bold">Joined</label>
+                    <div class="fw-bold">{{ user.date_joined.strftime('%B %d, %Y') if user.date_joined else 'N/A' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="h5 fw-bold mb-0"><i class="fas fa-history me-2 text-primary"></i>Prediction History</h3>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-link">View Dashboard</a>
+                </div>
+
+                <div class="prediction-list">
+                    {% if predictions %}
+                    {% for prediction in predictions %}
+                    <div class="prediction-item">
+                        <div class="flex-grow-1">
+                            <div class="fw-bold h5 mb-2">
+                                <i class="fas fa-notes-medical text-primary me-2"></i>
+                                {% set results = prediction.get_predicted_diseases() %}
+                                {% if results %}{{ results[0].name }}{% else %}General Diagnosis{% endif %}
+                            </div>
+                            <div class="mb-2">
+                                {% set symptoms = prediction.get_symptoms_list() %}
+                                {% for s in symptoms[:4] %}
+                                <span class="symptom-tag">{{ s }}</span>
+                                {% endfor %}
+                                {% if symptoms|length > 4 %}
+                                <small class="text-muted">+{{ symptoms|length - 4 }} more</small>
+                                {% endif %}
+                            </div>
+                            <div class="small text-muted">
+                                <i class="fas fa-clock me-1"></i> {{ prediction.timestamp.strftime('%B %d, %Y - %I:%M
+                                %p') }}
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="confidence-badge mb-2">
+                                {{ prediction.confidence }}% Match
+                            </div>
+                            <div>
+                                <a href="{{ url_for('generate_report', prediction_id=prediction.id) }}"
+                                    class="btn btn-sm btn-outline-primary rounded-pill">
+                                    <i class="fas fa-file-alt me-1"></i> View Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard-list fa-3x text-muted mb-3 opacity-25"></i>
+                        <p class="text-muted">No history found. Start your first health check!</p>
+                        <a href="{{ url_for('predict') }}" class="btn btn-primary rounded-pill px-4 mt-2">Start
+                            Prediction</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
